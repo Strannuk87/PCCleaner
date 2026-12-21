@@ -73,28 +73,28 @@
   .facts { margin-top: 12px; font-size: 14px; color: var(--soft); }
 
   .map-box { position: relative; }
-  .map { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, minmax(52px, 1fr)); gap: 4px;
-         aspect-ratio: 12 / 7.4; }
-  .tile { position: relative; padding: 12px 14px; background: var(--paper2); color: var(--ink); overflow: hidden;
-          display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; line-height: 1.25; font-weight: 600;
+  .map { display: grid; grid-template-columns: repeat(24, 1fr); grid-template-rows: repeat(6, minmax(52px, 1fr)); gap: 4px;
+         aspect-ratio: 12 / 7.4; container-type: inline-size; }
+  .tile { position: relative; padding: clamp(5px, 2cqi, 14px); background: var(--paper2); color: var(--ink); overflow: hidden;
+          display: flex; flex-direction: column; justify-content: flex-end; font-size: clamp(10px, 2.2cqi, 14px); line-height: 1.25; font-weight: 600;
           transform-origin: 0 0; }
-  .tile small { display: block; font-weight: 400; color: var(--soft); font-size: 12px; }
+  .tile small { display: block; font-weight: 400; color: var(--soft); font-size: clamp(9px, 1.8cqi, 12px); }
   .tile.junk { background: var(--teal-d); color: #fff; }
   .tile.junk small { color: rgba(255,255,255,.75); }
-  .t-win { grid-area: 1 / 1 / 5 / 6; background: var(--tile1); }
-  .t-games { grid-area: 1 / 6 / 4 / 10; }
-  .t-temp { grid-area: 1 / 10 / 3 / 13; }
-  .t-cache { grid-area: 3 / 10 / 5 / 13; }
-  .t-docs { grid-area: 4 / 6 / 7 / 10; background: var(--tile2); }
-  .t-shader { grid-area: 5 / 1 / 7 / 4; }
-  .t-old { grid-area: 5 / 4 / 7 / 6; }
-  .t-upd { grid-area: 5 / 10 / 7 / 13; }
+  .t-win { grid-area: 1 / 1 / 5 / 11; background: var(--tile1); }
+  .t-games { grid-area: 1 / 11 / 4 / 19; }
+  .t-temp { grid-area: 1 / 19 / 3 / 25; }
+  .t-cache { grid-area: 3 / 19 / 5 / 25; }
+  .t-docs { grid-area: 4 / 11 / 7 / 19; background: var(--tile2); }
+  .t-shader { grid-area: 5 / 1 / 7 / 6; }
+  .t-old { grid-area: 5 / 6 / 7 / 11; }
+  .t-upd { grid-area: 5 / 19 / 7 / 25; }
   .t-free { display: none; background: transparent; border: 1.5px dashed var(--teal); color: var(--teal); }
   .map.clean .junk { display: none; }
-  .map.clean .t-free { display: flex; grid-area: 5 / 8 / 7 / 13; }
-  .map.clean .t-win { grid-area: 1 / 1 / 5 / 7; }
-  .map.clean .t-games { grid-area: 1 / 7 / 5 / 13; }
-  .map.clean .t-docs { grid-area: 5 / 1 / 7 / 8; }
+  .map.clean .t-free { display: flex; grid-area: 5 / 15 / 7 / 25; }
+  .map.clean .t-win { grid-area: 1 / 1 / 5 / 13; }
+  .map.clean .t-games { grid-area: 1 / 13 / 5 / 25; }
+  .map.clean .t-docs { grid-area: 5 / 1 / 7 / 15; }
   .map-bar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--soft); }
   .map-bar button { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: none; border: 1px solid var(--ink);
                     border-radius: 4px; padding: 7px 14px; cursor: pointer; transition: background-color .25s, color .25s; }
@@ -209,7 +209,6 @@
     .hero { grid-template-columns: 1fr; padding-top: 108px; gap: 36px; }
     .hero h1 { white-space: normal; }
     .map { grid-template-rows: repeat(6, 1fr); aspect-ratio: 12 / 8; gap: 3px; }
-    .tile { padding: 6px 7px; font-size: 11px; }
     .tile small { display: none; }
     section { padding: 96px 0; }
     .story { grid-template-columns: 1fr; gap: 0; }
@@ -270,12 +269,12 @@
       <div class="map" id="map">
         <div class="tile t-win">Windows<small>C:\Windows</small></div>
         <div class="tile t-games">Игры<small>Steam</small></div>
-        <div class="tile junk t-temp">Временные файлы<small>%TEMP%</small></div>
-        <div class="tile junk t-cache">Кэш браузеров<small>Chrome, Edge</small></div>
-        <div class="tile t-docs">Документы<small>Пользователь</small></div>
-        <div class="tile junk t-shader">Кэш шейдеров<small>видеокарта</small></div>
-        <div class="tile junk t-old">Windows.old</div>
-        <div class="tile junk t-upd">Загрузки обновлений<small>Windows Update</small></div>
+        <div class="tile junk t-temp">Вре&shy;мен&shy;ные файлы<small>%TEMP%</small></div>
+        <div class="tile junk t-cache">Кэш бра&shy;узе&shy;ров<small>Chrome, Edge</small></div>
+        <div class="tile t-docs">До&shy;ку&shy;мен&shy;ты<small>Пользователь</small></div>
+        <div class="tile junk t-shader">Кэш шей&shy;де&shy;ров<small>видеокарта</small></div>
+        <div class="tile junk t-old">Windows.<wbr>old</div>
+        <div class="tile junk t-upd">За&shy;груз&shy;ки об&shy;нов&shy;ле&shy;ний<small>Windows Update</small></div>
         <div class="tile t-free">Свободно<small style="color:inherit">место вернулось</small></div>
       </div>
       <div class="map-bar">
