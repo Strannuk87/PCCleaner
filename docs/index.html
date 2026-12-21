@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Cleaner — очистка и настройка Windows</title>
+<meta name="description" content="PC Cleaner: очистка мусора, автозагрузка, приватность, проверка здоровья компьютера и режим «Игра». Бесплатно для Windows 10 и 11.">
+<meta property="og:title" content="PC Cleaner — очистка и настройка Windows">
+<meta property="og:description" content="Очистка мусора, автозагрузка, приватность, здоровье компьютера и режим «Игра».">
+<meta property="og:image" content="https://strannuk87.github.io/PCCleaner/img/home.png">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #1c1c1c; --panel: #262626; --panel2: #2e2e2e; --line: #3a3a3a;
+    --text: #f2f2f2; --muted: #b5b5b5; --accent: #6dd3d6; --accent-ink: #0d2b2c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; color: var(--text); text-decoration: none; }
+  .brand img { width: 26px; height: 26px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .hero { padding-top: 64px; padding-bottom: 40px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+  .hero > *, .gallery > * { min-width: 0; }
+  .shot { height: auto; }
+  h1 { font-size: 44px; line-height: 1.15; margin: 0 0 16px; font-weight: 700; letter-spacing: -0.5px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+  .btn { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600;
+         padding: 13px 26px; border-radius: 8px; text-decoration: none; font-size: 17px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--panel2); color: var(--text); }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .shot { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block;
+          box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  section { padding: 48px 0; }
+  h2 { font-size: 28px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  code, pre { font-family: "Cascadia Mono", Consolas, monospace; }
+  pre { background: #111; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0 0;
+        overflow-x: auto; font-size: 14px; }
+  .note { background: var(--panel); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 18px; color: var(--muted); }
+  .note b { color: var(--text); }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 40px; }
+    h1 { font-size: 34px; }
+    .grid, .steps { grid-template-columns: 1fr 1fr; }
+    .gallery { grid-template-columns: 1fr; }
+    nav a.opt { display: none; }
+  }
+  @media (max-width: 560px) { .grid, .steps { grid-template-columns: 1fr; } nav a { margin-left: 14px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">PC Cleaner</a>
+    <nav>
+      <a class="opt" href="#features">Возможности</a>
+      <a class="opt" href="#screens">Скриншоты</a>
+      <a href="#install">Установка</a>
+      <a href="https://github.com/Strannuk87/PCCleaner/releases">Версии</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Чистый и быстрый Windows без лишних шагов</h1>
+      <p class="lead">PC Cleaner убирает мусор, наводит порядок в автозагрузке, отключает слежку Windows и показывает,
+        в каком состоянии компьютер. Каждое изменение можно отменить.</p>
+      <a class="btn" id="download" href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">Скачать для Windows</a>
+      <div class="meta">Бесплатно · Windows 10 и 11, 64-бит · русский и английский · <span id="version">последняя версия</span></div>
+    </div>
+    <img class="shot" src="img/home.png" alt="Главный экран PC Cleaner: загрузка процессора, памяти, видеокарты, дисков и сети, плитки быстрых действий" width="1180" height="860">
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Что умеет</h2>
+      <p class="sub">Всё в одной программе, без рекламы и подписок.</p>
+      <div class="grid">
+        <div class="card"><h3>Очистка</h3><p>Временные файлы, кэш браузеров, Steam, Discord, видеокарты и обновлений Windows. Сначала показывает, сколько освободится.</p></div>
+        <div class="card"><h3>Карантин и отмена</h3><p>Удалённое можно вернуть, а любую настройку откатить из журнала одной кнопкой.</p></div>
+        <div class="card"><h3>Автозагрузка и службы</h3><p>Что запускается вместе с Windows. Предупредит, если появилось что-то новое.</p></div>
+        <div class="card"><h3>Приватность</h3><p>Реклама, телеметрия, Recall, Click to Do, Copilot. Старое значение каждой настройки запоминается.</p></div>
+        <div class="card"><h3>Здоровье компьютера</h3><p>Диски, температура, сбои и синие экраны, проверка системных файлов (sfc и DISM).</p></div>
+        <div class="card"><h3>Режим «Игра»</h3><p>Закрывает лишнее перед игрой и возвращает после. Оверлей с FPS и температурами.</p></div>
+        <div class="card"><h3>Анализ диска</h3><p>Большие папки и файлы, дубликаты, остатки удалённых программ.</p></div>
+        <div class="card"><h3>Сеть</h3><p>Трафик по программам, сброс DNS, проверка скорости, запрет программе выходить в интернет.</p></div>
+        <div class="card"><h3>Быстрый поиск</h3><p>Ctrl+K: найдите любое действие или страницу по названию.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <h2>Скриншоты</h2>
+      <p class="sub">Тёмная тема, как в Windows 11.</p>
+      <div class="gallery">
+        <figure><img class="shot" src="img/clean.png" alt="Очистка: список категорий мусора с отметками" loading="lazy" width="1180" height="860"><figcaption>Очистка: отметьте, что убрать</figcaption></figure>
+        <figure><img class="shot" src="img/privacy.png" alt="Приватность: список настроек Windows с состоянием" loading="lazy" width="1180" height="860"><figcaption>Приватность: каждую настройку можно вернуть</figcaption></figure>
+        <figure><img class="shot" src="img/overlay.png" alt="Игровой оверлей и история температур" loading="lazy" width="1180" height="860"><figcaption>Оверлей для игр и история температур</figcaption></figure>
+        <figure><img class="shot" src="img/palette.png" alt="Быстрый поиск по Ctrl+K" loading="lazy" width="1180" height="860"><figcaption>Ctrl+K: быстрый поиск действий</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Установка</h2>
+      <p class="sub">.NET ставить не нужно, всё уже внутри.</p>
+      <div class="steps">
+        <div class="card"><h3>1. Скачайте</h3><p><a href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">PCCleanerSetup.exe</a> — около 110 МБ.</p></div>
+        <div class="card"><h3>2. Установите</h3><p>Запустите файл и нажмите «Установить». Программе нужны права администратора.</p></div>
+        <div class="card"><h3>3. Обновления</h3><p>Новые версии программа находит сама и проверяет их подпись перед установкой.</p></div>
+      </div>
+      <p class="sub" style="margin:28px 0 0">Через winget (когда Microsoft проверит пакет):</p>
+      <pre>winget install Strannuk87.PCCleaner</pre>
+      <p style="margin-top:28px" class="note"><b>Если Windows показывает «Система Windows защитила ваш компьютер».</b>
+        Так SmartScreen встречает новые программы без сертификата издателя. Нажмите «Подробнее», затем «Выполнить в любом случае».</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PC Cleaner</span>
+    <span><a href="https://github.com/Strannuk87/PCCleaner/releases">Все версии и что нового</a> · <a href="https://github.com/Strannuk87/PCCleaner/issues">Сообщить о проблеме</a></span>
+  </div>
+</footer>
+
+<script>
+  // Номер последней версии из GitHub; без сети остаётся текст «последняя версия».
+  fetch("https://api.github.com/repos/Strannuk87/PCCleaner/releases/latest")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.tag_name) document.getElementById("version").textContent = "версия " + d.tag_name.replace(/^v/, ""); })
+    .catch(function () {});
+</script>
+</body>
+</html>
