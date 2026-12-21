@@ -25,7 +25,7 @@
   [data-theme="light"] {
     --paper: #efede7; --paper2: #e4e1d9; --paper3: #e6e3dc; --ink: #141414; --ink2: #33322e; --soft: #5a5852; --rule: #cbc7bd;
     --teal: #0b6b70; --teal-d: #0b6b70; --dim: #858279; --tile1: #d9d5cb; --tile2: #dcd9d0; --on-ink: #efede7; --on-teal: #fff;
-    --hdr: rgba(239,237,231,.95); color-scheme: light;
+    --hdr: rgba(239,237,231,.94); --dark: #17191a; color-scheme: light;
   }
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -157,6 +157,9 @@
 
   /* Версии */
   .dark { background: var(--paper3); }
+  [data-theme="light"] .dark { --paper3: #17191a; --ink: #ecebe6; --ink2: #cfcdc6; --soft: #a3a198; --rule: #34383a; color: var(--ink); }
+  [data-theme="light"] .frame, [data-theme="light"] .reel .shot { border-color: transparent; }
+  [data-theme="light"] .ver li { border-top-color: #2a2d2f; }
   .versions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
   .ver { padding: 30px 30px 10px 0; border-right: 1px solid var(--rule); }
   .ver + .ver { padding-left: 30px; }
