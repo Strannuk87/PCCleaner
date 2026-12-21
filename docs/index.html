@@ -75,23 +75,26 @@
   .map-box { position: relative; }
   .map { display: grid; grid-template-columns: repeat(24, 1fr); grid-template-rows: repeat(6, minmax(52px, 1fr)); gap: 4px;
          aspect-ratio: 12 / 7.4; container-type: inline-size; }
-  .tile { position: relative; padding: clamp(5px, 2cqi, 14px); background: var(--paper2); color: var(--ink); overflow: hidden;
-          display: flex; flex-direction: column; justify-content: flex-end; font-size: clamp(10px, 2.2cqi, 14px); line-height: 1.25; font-weight: 600;
-          transform-origin: 0 0; }
+  /* Плитка: позиция в сетке. Фон и подпись живут в .bg, чтобы при движении менялся размер фона, а текст не растягивался */
+  .tile { position: relative; --c: var(--paper2); color: var(--ink); font-size: clamp(10px, 2.2cqi, 14px); line-height: 1.25; font-weight: 600; }
+  .tile .bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden;
+              padding: clamp(5px, 2cqi, 14px); background: var(--c); display: flex; flex-direction: column; justify-content: flex-end; }
+  .tile .tx { display: block; flex: none; }
   .tile small { display: block; font-weight: 400; color: var(--soft); font-size: clamp(9px, 1.8cqi, 12px); }
-  .tile.junk { background: var(--teal-d); color: #fff; }
+  .tile.junk { --c: var(--teal-d); color: #fff; }
   .tile.junk small { color: rgba(255,255,255,.75); }
-  .t-win { grid-area: 1 / 1 / 5 / 11; background: var(--tile1); }
+  .tile.moving { z-index: 1; }
+  .t-win { grid-area: 1 / 1 / 5 / 11; --c: var(--tile1); }
   .t-games { grid-area: 1 / 11 / 4 / 19; }
   .t-temp { grid-area: 1 / 19 / 3 / 25; }
   .t-cache { grid-area: 3 / 19 / 5 / 25; }
-  .t-docs { grid-area: 4 / 11 / 7 / 19; background: var(--tile2); }
+  .t-docs { grid-area: 4 / 11 / 7 / 19; --c: var(--tile2); }
   .t-shader { grid-area: 5 / 1 / 7 / 6; }
   .t-old { grid-area: 5 / 6 / 7 / 11; }
   .t-upd { grid-area: 5 / 19 / 7 / 25; }
-  .t-free { display: none; background: transparent; border: 1.5px dashed var(--teal); color: var(--teal); }
+  .t-free { display: none; --c: transparent; color: var(--teal); }
   .map.clean .junk { display: none; }
-  .map.clean .t-free { display: flex; grid-area: 5 / 15 / 7 / 25; }
+  .map.clean .t-free { display: block; grid-area: 5 / 15 / 7 / 25; }
   .map.clean .t-win { grid-area: 1 / 1 / 5 / 13; }
   .map.clean .t-games { grid-area: 1 / 13 / 5 / 25; }
   .map.clean .t-docs { grid-area: 5 / 1 / 7 / 15; }
@@ -267,15 +270,15 @@
 
     <div class="map-box" aria-label="Пример карты диска: мусор убирается, остальное занимает освободившееся место">
       <div class="map" id="map">
-        <div class="tile t-win">Windows<small>C:\Windows</small></div>
-        <div class="tile t-games">Игры<small>Steam</small></div>
-        <div class="tile junk t-temp">Вре&shy;мен&shy;ные файлы<small>%TEMP%</small></div>
-        <div class="tile junk t-cache">Кэш бра&shy;узе&shy;ров<small>Chrome, Edge</small></div>
-        <div class="tile t-docs">До&shy;ку&shy;мен&shy;ты<small>Пользователь</small></div>
-        <div class="tile junk t-shader">Кэш шей&shy;де&shy;ров<small>видеокарта</small></div>
-        <div class="tile junk t-old">Windows.<wbr>old</div>
-        <div class="tile junk t-upd">За&shy;груз&shy;ки об&shy;нов&shy;ле&shy;ний<small>Windows Update</small></div>
-        <div class="tile t-free">Свободно<small style="color:inherit">место вернулось</small></div>
+        <div class="tile t-win"><div class="bg"><span class="tx">Windows<small>C:\Windows</small></span></div></div>
+        <div class="tile t-games"><div class="bg"><span class="tx">Игры<small>Steam</small></span></div></div>
+        <div class="tile junk t-temp"><div class="bg"><span class="tx">Вре&shy;мен&shy;ные файлы<small>%TEMP%</small></span></div></div>
+        <div class="tile junk t-cache"><div class="bg"><span class="tx">Кэш бра&shy;узе&shy;ров<small>Chrome, Edge</small></span></div></div>
+        <div class="tile t-docs"><div class="bg"><span class="tx">До&shy;ку&shy;мен&shy;ты<small>Пользователь</small></span></div></div>
+        <div class="tile junk t-shader"><div class="bg"><span class="tx">Кэш шей&shy;де&shy;ров<small>видеокарта</small></span></div></div>
+        <div class="tile junk t-old"><div class="bg"><span class="tx">Windows.<wbr>old</span></div></div>
+        <div class="tile junk t-upd"><div class="bg"><span class="tx">За&shy;груз&shy;ки об&shy;нов&shy;ле&shy;ний<small>Windows Update</small></span></div></div>
+        <div class="tile t-free"><div class="bg"><span class="tx">Свободно<small style="color:inherit">место вернулось</small></span></div></div>
       </div>
       <div class="map-bar">
         
@@ -414,35 +417,58 @@
   // Карта диска: плитки мусора исчезают, остальные плавно занимают место (FLIP)
   var map = document.getElementById("map"), btn = document.getElementById("mapBtn");
   var tiles = Array.prototype.slice.call(map.children);
+  // Двигается сама плитка (translate), а размер меняется только у фонового слоя .bg.
+  // Подпись не масштабируется: на время движения у неё фиксированная ширина, лишнее обрезает фон.
+  var running = [];
+  function rel(el) { var r = el.getBoundingClientRect(), m = map.getBoundingClientRect(); return { left: r.left - m.left, top: r.top - m.top, width: r.width, height: r.height }; }
+  function finishAll() { running.forEach(function (a) { a.cancel(); }); running = []; tiles.forEach(function (t) { t.classList.remove("moving"); t.querySelector(".tx").style.width = ""; }); }
+  function play(el, frames, opts) { var a = el.animate(frames, opts); running.push(a); return a; }
+  var EASE = "cubic-bezier(.22,1,.36,1)";
   function toggleMap(clean) {
     if (reduce || !map.animate) { map.classList.toggle("clean", clean); return; }
+    // текущая видимая картинка, даже если прошлая анимация ещё идёт
     var first = new Map();
-    function box(t) { var r = t.getBoundingClientRect(), m = map.getBoundingClientRect(); return { left: r.left - m.left, top: r.top - m.top, width: r.width, height: r.height }; }
-    tiles.forEach(function (t) { first.set(t, box(t)); });
-    var leaving = clean ? tiles.filter(function (t) { return t.classList.contains("junk"); }) : [];
+    tiles.forEach(function (t) {
+      var shown = getComputedStyle(t).display !== "none" && getComputedStyle(t).opacity !== "0";
+      first.set(t, shown ? rel(t.querySelector(".bg")) : null);
+    });
+    finishAll();
+    var leaving = clean ? tiles.filter(function (t) { return t.classList.contains("junk") && first.get(t); }) : [];
     var go = function () {
       map.classList.toggle("clean", clean);
-      tiles.forEach(function (t, i) {
-        var a = first.get(t), b = box(t);
-        if (!b.width) return;
-        if (!a.width) { // появляется
-          t.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
-                    { duration: 600, delay: 350, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+      tiles.forEach(function (t) {
+        if (getComputedStyle(t).display === "none") return;
+        var a = first.get(t), b = rel(t), bg = t.querySelector(".bg"), tx = t.querySelector(".tx");
+        if (!a || !a.width) { // появляется: фон раскрывается из середины, текст проявляется
+          play(bg, [{ clipPath: "inset(50% 50% 50% 50%)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 600, delay: 300, easing: EASE, fill: "backwards" });
+          play(tx, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 650, fill: "backwards" });
           return;
         }
-        t.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + (a.width / b.width) + "," + (a.height / b.height) + ")" },
-                   { transform: "none" }], { duration: 900, delay: clean ? 300 : 0, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+        var dx = a.left - b.left, dy = a.top - b.top;
+        if (Math.abs(dx) < .5 && Math.abs(dy) < .5 && Math.abs(a.width - b.width) < .5 && Math.abs(a.height - b.height) < .5) return;
+        var cs = getComputedStyle(bg), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        tx.style.width = Math.max(0, b.width - pad) + "px";
+        t.classList.add("moving");
+        var o = { duration: 900, delay: clean ? 150 : 0, easing: EASE, fill: "backwards" };
+        play(t, [{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], o);
+        var last = play(bg, [{ width: a.width + "px", height: a.height + "px" }, { width: "100%", height: "100%" }], o);
+        last.onfinish = function () { t.classList.remove("moving"); tx.style.width = ""; };
       });
     };
     if (leaving.length) {
-      // сначала мусор сжимается в угол по одной плитке
+      // мусор по одной плитке схлопывается к центру; текст не сжимается, а гаснет
       var anims = leaving.map(function (t, i) {
-        return t.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0)", opacity: 0 }],
-                         { duration: 380, delay: i * 70, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+        play(t.querySelector(".tx"), [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: i * 70, fill: "forwards" });
+        return play(t.querySelector(".bg"), [{ clipPath: "inset(0 0 0 0)", opacity: 1 }, { clipPath: "inset(50% 50% 50% 50%)", opacity: .4 }],
+                    { duration: 380, delay: i * 70, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
       });
+      var token = running;
       Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-        go(); anims.forEach(function (a) { a.cancel(); });
-      });
+        if (running !== token) return; // нажали ещё раз — эта очередь уже не нужна
+        anims.forEach(function (a) { a.cancel(); });
+        running.forEach(function (a) { a.cancel(); }); running = [];
+        go();
+      }, function () {});
     } else go();
   }
   var isClean = false;
