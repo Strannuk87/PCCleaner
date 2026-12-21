@@ -8,217 +8,483 @@
 <meta property="og:title" content="PC Cleaner для Windows 10 и 11">
 <meta property="og:description" content="Бесплатная программа для очистки и настройки Windows: мусор, автозагрузка, приватность, сбои, режим «Игра».">
 <meta property="og:image" content="https://strannuk87.github.io/PCCleaner/img/home.png">
+<meta name="theme-color" content="#efede7">
 <link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f7f8; --paper: #fff; --text: #1d2327; --muted: #5d676d; --line: #dde2e5;
-    --accent: #0e7a80; --accent-hover: #0b6267; --dark: #1f2326;
+    --paper: #efede7; --paper2: #e4e1d9; --ink: #141414; --soft: #5a5852; --rule: #cbc7bd;
+    --teal: #0b6b70; --teal-l: #d3e6e4; --dark: #17191a;
+    --ease: cubic-bezier(.22, 1, .36, 1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
-  a { color: var(--accent); }
-  a:hover { color: var(--accent-hover); }
-  img { max-width: 100%; height: auto; display: block; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 17px/1.55 "Onest", "Segoe UI", system-ui, sans-serif; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
-  header { background: var(--paper); border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; }
-  .brand img { width: 24px; height: 24px; }
-  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 15px; }
-  nav a:hover { color: var(--text); text-decoration: underline; }
+  /* Шапка: прячется при прокрутке вниз и возвращается при прокрутке вверх */
+  header { position: fixed; inset: 0 0 auto; z-index: 20; transition: transform .45s var(--ease), background-color .3s; }
+  header.away { transform: translateY(-100%); }
+  header.solid { background: rgba(239,237,231,.94); border-bottom: 1px solid var(--rule); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+  .logo img { width: 26px; height: 26px; }
+  nav { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  nav a { text-decoration: none; position: relative; }
+  nav a:not(.get)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor;
+                           transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+  nav a:not(.get):hover::after { transform: scaleX(1); transform-origin: left; }
+  .get { background: var(--ink); color: var(--paper); padding: 9px 18px; border-radius: 4px; font-weight: 600; transition: background-color .25s; }
+  .get:hover { background: var(--teal); }
 
-  .intro { background: var(--paper); border-bottom: 1px solid var(--line); padding: 48px 0 0; }
-  .intro .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: end; }
-  .intro .text { padding-bottom: 48px; }
-  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 14px; font-weight: 700; }
-  .intro p { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
-  .download { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
-              padding: 12px 22px; border-radius: 6px; font-size: 16px; }
-  .download:hover { background: var(--accent-hover); color: #fff; }
-  .small { color: var(--muted); font-size: 14px; margin-top: 12px; }
-  .small a { color: var(--muted); }
-  .intro .pic { align-self: end; }
-  .intro .pic img { border-radius: 8px 8px 0 0; border: 1px solid #c9d0d4; border-bottom: 0; }
+  /* Заголовки выезжают построчно из-под маски */
+  .line { display: block; overflow: hidden; padding-bottom: .06em; }
+  .line > span { display: block; transform: translateY(105%); transition: transform 1.1s var(--ease); transition-delay: var(--d, 0s); }
+  .shown .line > span, .line.shown > span { transform: none; }
 
-  section { padding: 56px 0; }
-  section + section { border-top: 1px solid var(--line); }
-  h2 { font-size: 25px; margin: 0 0 24px; }
-  h3 { font-size: 17px; margin: 0 0 4px; }
+  /* Первый экран: заголовок и карта диска */
+  .hero { padding-top: 128px; display: grid; grid-template-columns: 11fr 13fr; gap: 48px; align-items: start; }
+  .hero h1 { font-size: clamp(40px, 5.3vw, 80px); white-space: nowrap; line-height: .94; letter-spacing: -.045em; font-weight: 800; margin: 0 0 28px; }
+  .hero h1 em { font-style: normal; color: var(--teal); }
+  .hero p { margin: 0 0 32px; color: var(--soft); font-size: 18px; max-width: 440px;
+            opacity: 0; transition: opacity 1s var(--ease) .45s; }
+  .hero.shown p, .hero.shown .cta-wrap { opacity: 1; }
+  .cta-wrap { opacity: 0; transition: opacity 1s var(--ease) .6s; }
+  .cta { display: inline-flex; align-items: center; gap: 14px; background: var(--ink); color: var(--paper); text-decoration: none;
+         padding: 17px 20px 17px 26px; border-radius: 4px; font-weight: 600; font-size: 17px; white-space: nowrap; transition: background-color .3s; }
+  .cta .arr { display: inline-block; transition: transform .4s var(--ease); }
+  .cta:hover { background: var(--teal); }
+  .cta:hover .arr { transform: translateY(4px); }
+  .facts { margin-top: 12px; font-size: 14px; color: var(--soft); }
 
-  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 48px; }
-  .features p { margin: 0; color: var(--muted); }
+  .map-box { position: relative; }
+  .map { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, minmax(52px, 1fr)); gap: 4px;
+         aspect-ratio: 12 / 7.4; }
+  .tile { position: relative; padding: 12px 14px; background: var(--paper2); color: var(--ink); overflow: hidden;
+          display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; line-height: 1.25; font-weight: 600;
+          transform-origin: 0 0; }
+  .tile small { display: block; font-weight: 400; color: var(--soft); font-size: 12px; }
+  .tile.junk { background: var(--teal); color: #fff; }
+  .tile.junk small { color: rgba(255,255,255,.75); }
+  .t-win { grid-area: 1 / 1 / 5 / 6; background: #d9d5cb; }
+  .t-games { grid-area: 1 / 6 / 4 / 10; }
+  .t-temp { grid-area: 1 / 10 / 3 / 13; }
+  .t-cache { grid-area: 3 / 10 / 5 / 13; }
+  .t-docs { grid-area: 4 / 6 / 7 / 10; background: #dcd9d0; }
+  .t-shader { grid-area: 5 / 1 / 7 / 4; }
+  .t-old { grid-area: 5 / 4 / 7 / 6; }
+  .t-upd { grid-area: 5 / 10 / 7 / 13; }
+  .t-free { display: none; background: transparent; border: 1.5px dashed var(--teal); color: var(--teal); }
+  .map.clean .junk { display: none; }
+  .map.clean .t-free { display: flex; grid-area: 5 / 8 / 7 / 13; }
+  .map.clean .t-win { grid-area: 1 / 1 / 5 / 7; }
+  .map.clean .t-games { grid-area: 1 / 7 / 5 / 13; }
+  .map.clean .t-docs { grid-area: 5 / 1 / 7 / 8; }
+  .map-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--soft); }
+  .map-bar button { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: none; border: 1px solid var(--ink);
+                    border-radius: 4px; padding: 7px 14px; cursor: pointer; transition: background-color .25s, color .25s; }
+  .map-bar button:hover { background: var(--ink); color: var(--paper); }
+  .legend { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 12px; height: 12px; background: var(--teal); display: inline-block; }
 
-  .gallery { display: grid; grid-template-columns: 1fr 220px; gap: 20px; align-items: start; }
-  .big { background: var(--dark); border-radius: 8px; overflow: hidden; }
-  .big img { transition: opacity .2s; }
-  .big figcaption { color: #c8d0d4; font-size: 14px; padding: 10px 14px; }
-  .thumbs { display: grid; gap: 10px; }
-  .thumbs button { display: block; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none;
-                   cursor: pointer; overflow: hidden; opacity: .75; transition: opacity .15s, border-color .15s; }
-  .thumbs button:hover { opacity: 1; }
-  .thumbs button[aria-pressed="true"] { border-color: var(--accent); opacity: 1; }
+  /* Скриншот, который растёт до полной ширины при прокрутке */
+  .reel { margin-top: 96px; padding: 0 16px; }
+  .reel .shot { max-width: 1400px; margin: 0 auto; background: var(--dark); border-radius: var(--r, 18px); overflow: hidden;
+                transform: scale(var(--s, .9)); transform-origin: 50% 0; padding: 22px; }
+  .reel .shot img { border-radius: 8px; }
 
-  .news { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 22px 26px; }
-  .news h3 { font-size: 16px; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
-  .news ul { margin: 0; padding-left: 20px; }
-  .news li { margin: 4px 0; }
+  section { padding: 140px 0; }
+  .label { display: flex; gap: 16px; align-items: baseline; font-size: 14px; color: var(--soft); margin-bottom: 28px;
+           padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .label b { color: var(--ink); font-weight: 600; }
+  h2 { font-size: clamp(40px, 6vw, 84px); line-height: .98; letter-spacing: -.035em; font-weight: 800; margin: 0 0 30px; }
 
-  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  ol { margin: 0; padding-left: 22px; }
-  ol li { margin: 6px 0; }
-  details { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; }
-  summary { cursor: pointer; font-weight: 600; }
-  details p { margin: 10px 0 2px; color: var(--muted); }
+  /* История на прокрутке: текст слева, закреплённый экран справа */
+  .story { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; }
+  .step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; color: #858279; transition: color .6s var(--ease); }
+  .step.on { color: var(--ink); }
+  .step .n { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+  .step.on .n { color: var(--teal); }
+  .step h3 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 16px; font-weight: 700; }
+  .step p { margin: 0; max-width: 440px; }
+  .step.on p { color: var(--soft); }
+  .step .inline { display: none; }
+  .stage { position: sticky; top: 14vh; height: 72vh; display: flex; flex-direction: column; justify-content: center; }
+  .frame { position: relative; background: var(--dark); border-radius: 14px; aspect-ratio: 1216 / 896; overflow: hidden; }
+  .frame img { position: absolute; left: 18px; top: 18px; width: calc(100% - 36px); border-radius: 6px;
+               clip-path: inset(0 0 100% 0); transition: clip-path .9s var(--ease); z-index: 1; }
+  .frame img.on { clip-path: inset(0 0 0 0); z-index: 2; }
+  .frame img.was { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+  .meter { display: flex; gap: 4px; margin-top: 16px; }
+  .meter i { flex: 1; height: 3px; background: var(--rule); position: relative; overflow: hidden; }
+  .meter i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left;
+                    transition: transform .6s var(--ease); }
+  .meter i.on::after { transform: scaleX(1); }
 
-  footer { border-top: 1px solid var(--line); padding: 24px 0 36px; color: var(--muted); font-size: 14px; }
-  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  footer a { color: var(--muted); margin-left: 16px; }
+  /* Список остального: линии прорисовываются слева направо */
+  .row { display: grid; grid-template-columns: 90px 1fr 1.4fr; gap: 24px; padding: 26px 0; position: relative; }
+  .row::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink);
+                transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease); transition-delay: var(--d, 0s); }
+  .row.shown::after { transform: scaleX(1); }
+  .row::before { content: ""; position: absolute; inset: 0 -32px; background: var(--paper2); transform: scaleY(0); transform-origin: bottom;
+                 transition: transform .5s var(--ease); z-index: -1; }
+  .row:hover::before { transform: scaleY(1); transform-origin: top; }
+  .row .k { color: var(--teal); font-size: 14px; font-weight: 600; padding-top: 6px; }
+  .row h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; font-weight: 700; line-height: 1.15; }
+  .row p { margin: 0; color: var(--soft); padding-top: 4px; }
 
-  @media (max-width: 820px) {
-    .intro .wrap, .install { grid-template-columns: 1fr; }
-    .intro .text { padding-bottom: 0; }
-    h1 { font-size: 28px; }
-    .features { grid-template-columns: 1fr; }
-    .gallery { grid-template-columns: 1fr; }
-    .thumbs { grid-template-columns: repeat(5, 1fr); }
+  /* Версии */
+  .dark { background: var(--dark); color: #ecebe6; }
+  .dark .label { border-color: #34383a; color: #a3a198; }
+  .dark .label b { color: #ecebe6; }
+  .versions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #34383a; }
+  .ver { padding: 30px 30px 10px 0; border-right: 1px solid #34383a; }
+  .ver + .ver { padding-left: 30px; }
+  .ver:last-child { border-right: 0; }
+  .ver .v { font-size: 40px; font-weight: 800; letter-spacing: -.03em; }
+  .ver .date { color: #a3a198; font-size: 14px; margin-bottom: 18px; }
+  .ver ul { margin: 0; padding: 0; list-style: none; }
+  .ver li { padding: 9px 0; border-top: 1px solid #2a2d2f; color: #cfcdc6; font-size: 15px; }
+  .dark a.all { display: inline-block; margin-top: 40px; color: #ecebe6; }
+
+  /* Установка и вопросы */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+  ol.how { list-style: none; counter-reset: h; margin: 0; padding: 0; }
+  ol.how li { counter-increment: h; display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 19px; }
+  ol.how li::before { content: "0" counter(h); color: var(--teal); font-weight: 700; }
+  ol.how a { color: var(--teal); }
+  .q { border-bottom: 1px solid var(--rule); }
+  .q button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 20px; align-items: center;
+              padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 600; }
+  .q button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .q .plus { position: relative; width: 16px; height: 16px; flex: none; }
+  .q .plus::before, .q .plus::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: var(--ink);
+                                     transition: transform .45s var(--ease); }
+  .q .plus::after { transform: rotate(90deg); }
+  .q.open .plus::after { transform: rotate(0); }
+  .q .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+  .q.open .a { grid-template-rows: 1fr; }
+  .q .a > div { overflow: hidden; }
+  .q .a p { margin: 0 0 22px; color: var(--soft); max-width: 520px; }
+
+  /* Финал */
+  .end { padding: 120px 0 0; overflow: hidden; }
+  .big-link { display: block; text-decoration: none; font-size: clamp(64px, 15vw, 230px); line-height: .9; font-weight: 800;
+              letter-spacing: -.055em; padding-bottom: 20px; }
+  .big-link .arr { display: inline-block; transition: transform .6s var(--ease); }
+  .big-link:hover { color: var(--teal); }
+  .big-link:hover .arr { transform: translateY(14px); }
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 28px 0 40px; border-top: 1px solid var(--rule);
+           font-size: 14px; color: var(--soft); }
+  footer a { margin-left: 22px; text-decoration: none; }
+  footer a:hover { color: var(--ink); text-decoration: underline; }
+
+  @media (max-width: 960px) {
+    .wrap { padding: 0 20px; }
+    nav a:not(.get) { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 108px; gap: 36px; }
+    .hero h1 { white-space: normal; }
+    .map { grid-template-rows: repeat(6, 1fr); aspect-ratio: 12 / 8; gap: 3px; }
+    .tile { padding: 6px 7px; font-size: 11px; }
+    .tile small { display: none; }
+    section { padding: 96px 0; }
+    .story { grid-template-columns: 1fr; gap: 0; }
+    .stage { display: none; }
+    .step { min-height: 0; color: var(--ink); padding: 34px 0; border-bottom: 1px solid var(--rule); }
+    .step .n { color: var(--teal); }
+    .step p { color: var(--soft); }
+    .step .inline { display: block; margin-top: 24px; background: var(--dark); padding: 10px; border-radius: 10px; }
+    .step .inline img { border-radius: 5px; }
+    .row { grid-template-columns: 1fr; gap: 6px; }
+    .row .k { padding: 0; }
+    .versions { grid-template-columns: 1fr; }
+    .ver, .ver + .ver { padding: 26px 0 6px; border-right: 0; border-bottom: 1px solid #34383a; }
+    .two { grid-template-columns: 1fr; gap: 64px; }
+    .reel { padding: 0 8px; margin-top: 72px; }
+    .reel .shot { padding: 10px; }
   }
-  @media (max-width: 520px) { nav a.opt { display: none; } }
+  @media (max-width: 520px) { .map { aspect-ratio: 12 / 10; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .line > span { transform: none; }
+    .hero p, .cta-wrap { opacity: 1; }
+    .row::after { transform: scaleX(1); }
+    .reel .shot { transform: none; }
+  }
 </style>
 </head>
 <body>
-<header>
+<header id="hdr">
   <div class="wrap">
-    <a class="brand" href="./"><img src="img/icon.png" alt="" width="24" height="24">PC Cleaner</a>
+    <a class="logo" href="./"><img src="img/icon.png" alt="" width="26" height="26">PC Cleaner</a>
     <nav>
-      <a class="opt" href="#features">Возможности</a>
-      <a class="opt" href="#screens">Скриншоты</a>
+      <a href="#tour">Как работает</a>
+      <a href="#versions">Версии</a>
       <a href="#install">Установка</a>
-      <a href="https://github.com/Strannuk87/PCCleaner/releases">Версии</a>
+      <a class="get" href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">Скачать</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <div class="intro">
-    <div class="wrap">
-      <div class="text">
-        <h1>PC Cleaner</h1>
-        <p>Программа для очистки и настройки Windows 10 и 11. Удаляет мусор, показывает автозагрузку, отключает рекламу и телеметрию Windows, помогает разобраться со сбоями. Изменения записываются в журнал, и их можно отменить.</p>
-        <a class="download" href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">Скачать PCCleanerSetup.exe</a>
-        <div class="small"><span id="ver">Последняя версия</span> · около 110 МБ · Windows 10/11, 64-бит · <a href="https://github.com/Strannuk87/PCCleaner/releases">все версии</a></div>
+  <div class="hero wrap" id="hero">
+    <div>
+      <h1>
+        <span class="line"><span>Порядок</span></span>
+        <span class="line"><span style="--d:.08s">в Windows.</span></span>
+        <span class="line"><span style="--d:.16s"><em>Без лишнего.</em></span></span>
+      </h1>
+      <p>PC Cleaner находит мусор, разбирается с автозагрузкой, отключает рекламу и телеметрию Windows и показывает, почему компьютер падает. Всё, что он меняет, можно вернуть.</p>
+      <div class="cta-wrap">
+        <a class="cta" href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">Скачать бесплатно <span class="arr" aria-hidden="true">↓</span></a>
+        <div class="facts"><span id="ver">Windows 10 и 11</span> · 64-бит · около 110 МБ</div>
       </div>
-      <div class="pic">
-        <img src="img/home.png" alt="Главное окно PC Cleaner" width="1180" height="860">
+    </div>
+
+    <div class="map-box" aria-label="Пример карты диска: мусор убирается, остальное занимает освободившееся место">
+      <div class="map" id="map">
+        <div class="tile t-win">Windows<small>C:\Windows</small></div>
+        <div class="tile t-games">Игры<small>Steam</small></div>
+        <div class="tile junk t-temp">Временные файлы<small>%TEMP%</small></div>
+        <div class="tile junk t-cache">Кэш браузеров<small>Chrome, Edge</small></div>
+        <div class="tile t-docs">Документы<small>Пользователь</small></div>
+        <div class="tile junk t-shader">Кэш шейдеров<small>видеокарта</small></div>
+        <div class="tile junk t-old">Windows.old</div>
+        <div class="tile junk t-upd">Загрузки обновлений<small>Windows Update</small></div>
+        <div class="tile t-free">Свободно<small style="color:inherit">место вернулось</small></div>
+      </div>
+      <div class="map-bar">
+        <span class="legend"><i></i> мусор · пример, а не ваш диск</span>
+        <button type="button" id="mapBtn">Очистить</button>
       </div>
     </div>
   </div>
 
-  <section id="features">
-    <div class="wrap">
-      <h2>Возможности</h2>
-      <div class="features">
-        <div><h3>Очистка</h3><p>Временные файлы, кэш браузеров, Steam, Discord, видеокарты и обновлений Windows. Перед удалением видно, сколько места освободится. Удалённое сначала лежит в карантине.</p></div>
-        <div><h3>Автозагрузка и службы</h3><p>Что запускается вместе с Windows, службы и задачи планировщика. Можно включить уведомление о новых записях.</p></div>
-        <div><h3>Приватность</h3><p>Рекламный идентификатор, телеметрия, советы на экране блокировки, Recall, Click to Do, Copilot. Прежнее значение каждой настройки сохраняется.</p></div>
-        <div><h3>Сбои и проверка системы</h3><p>Синие экраны и падения программ за выбранный период, проверка системных файлов (sfc) и восстановление образа (DISM).</p></div>
-        <div><h3>Диск</h3><p>Какие папки занимают больше всего места, дубликаты файлов, остатки удалённых программ.</p></div>
-        <div><h3>Сеть</h3><p>Трафик по программам, сброс кэша DNS, проверка скорости, запрет программе выходить в интернет через брандмауэр.</p></div>
-        <div><h3>Режим «Игра»</h3><p>Закрывает выбранные программы на время игры и запускает их обратно. Оверлей с FPS (DirectX), загрузкой и температурами.</p></div>
-        <div><h3>Журнал</h3><p>Что и когда менялось, сколько места освобождено за неделю и месяц. Последнее изменение можно отменить.</p></div>
-      </div>
-    </div>
-  </section>
+  <div class="reel">
+    <div class="shot" id="shot"><img src="img/home.png" alt="Главное окно PC Cleaner" width="1180" height="860"></div>
+  </div>
 
-  <section id="screens">
+  <section id="tour">
     <div class="wrap">
-      <h2>Скриншоты</h2>
-      <div class="gallery">
-        <figure class="big" style="margin:0">
-          <img id="big" src="img/home.png" alt="Главное окно" width="1180" height="860">
-          <figcaption id="cap">Главное окно</figcaption>
-        </figure>
-        <div class="thumbs">
-          <button type="button" aria-pressed="true" data-src="img/home.png" data-cap="Главное окно"><img src="img/home.png" alt="Главное окно" width="1180" height="860" loading="lazy"></button>
-          <button type="button" aria-pressed="false" data-src="img/clean.png" data-cap="Очистка"><img src="img/clean.png" alt="Очистка" width="1180" height="860" loading="lazy"></button>
-          <button type="button" aria-pressed="false" data-src="img/privacy.png" data-cap="Приватность"><img src="img/privacy.png" alt="Приватность" width="1180" height="860" loading="lazy"></button>
-          <button type="button" aria-pressed="false" data-src="img/overlay.png" data-cap="Игровой оверлей и история температур"><img src="img/overlay.png" alt="Игровой оверлей" width="1180" height="860" loading="lazy"></button>
-          <button type="button" aria-pressed="false" data-src="img/palette.png" data-cap="Быстрый поиск (Ctrl+K)"><img src="img/palette.png" alt="Быстрый поиск" width="1180" height="860" loading="lazy"></button>
+      <div class="label"><b>Как работает</b> Пять вещей, ради которых его ставят</div>
+      <div class="story">
+        <div class="steps">
+          <div class="step" data-i="0">
+            <div class="n">01</div>
+            <h3>Сначала показывает, потом удаляет</h3>
+            <p>Временные файлы, кэш браузеров, Steam, Discord, видеокарты и обновлений Windows. Перед очисткой видно, сколько места вернётся. Удалённое сначала лежит в карантине.</p>
+            <div class="inline"><img src="img/clean.png" alt="Очистка" width="1180" height="860" loading="lazy"></div>
+          </div>
+          <div class="step" data-i="1">
+            <div class="n">02</div>
+            <h3>Windows перестаёт следить</h3>
+            <p>Рекламный идентификатор, телеметрия, советы на экране блокировки, Recall, Click to Do, Copilot. Прежнее значение каждой настройки сохраняется.</p>
+            <div class="inline"><img src="img/privacy.png" alt="Приватность" width="1180" height="860" loading="lazy"></div>
+          </div>
+          <div class="step" data-i="2">
+            <div class="n">03</div>
+            <h3>Главное — на первом экране</h3>
+            <p>Загрузка процессора, памяти, видеокарты и дисков. Быстрая очистка, сброс DNS, снимок системы и отчёт о компьютере — по плитке на каждое.</p>
+            <div class="inline"><img src="img/home.png" alt="Главное окно" width="1180" height="860" loading="lazy"></div>
+          </div>
+          <div class="step" data-i="3">
+            <div class="n">04</div>
+            <h3>Отдельный режим для игр</h3>
+            <p>Закрывает лишнее на время игры и потом запускает обратно. Оверлей с FPS, загрузкой и температурами, предупреждение о перегреве.</p>
+            <div class="inline"><img src="img/overlay.png" alt="Игровой оверлей" width="1180" height="860" loading="lazy"></div>
+          </div>
+          <div class="step" data-i="4">
+            <div class="n">05</div>
+            <h3>Ctrl+K вместо поиска по меню</h3>
+            <p>Набираете «кэш» или «DNS» — программа предлагает нужное действие.</p>
+            <div class="inline"><img src="img/palette.png" alt="Быстрый поиск" width="1180" height="860" loading="lazy"></div>
+          </div>
+        </div>
+        <div class="stage" aria-hidden="true">
+          <div class="frame" id="frame">
+            <img class="on" src="img/clean.png" alt="" width="1180" height="860">
+            <img src="img/privacy.png" alt="" width="1180" height="860" loading="lazy">
+            <img src="img/home.png" alt="" width="1180" height="860" loading="lazy">
+            <img src="img/overlay.png" alt="" width="1180" height="860" loading="lazy">
+            <img src="img/palette.png" alt="" width="1180" height="860" loading="lazy">
+          </div>
+          <div class="meter" id="meter"><i class="on"></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section style="padding-top:40px">
     <div class="wrap">
-      <h2>Что нового</h2>
-      <div class="news">
-        <h3>Версия 1.5.34</h3>
-        <ul>
-          <li>Удаление приложения Copilot и запрет его повторной установки (кроме Windows Home)</li>
-          <li>Отключение Click to Do и удаление Recall</li>
-          <li>После крупного обновления Windows программа проверяет, не вернулись ли старые настройки</li>
-          <li>Проверка системных файлов (sfc) и восстановление образа (DISM) на странице «Сбои»</li>
-          <li>Запрет программе выходить в интернет из раздела «Трафик»</li>
-          <li>Игровой оверлей и история температур</li>
-          <li>Новые действия в быстром поиске Ctrl+K</li>
-        </ul>
-        <p class="small" style="margin:14px 0 0"><a href="https://github.com/Strannuk87/PCCleaner/releases">История всех версий</a></p>
+      <h2 class="reveal"><span class="line"><span>И ещё</span></span></h2>
+      <div class="more">
+        <div class="row reveal"><span class="k">Запуск</span><h3>Автозагрузка, службы, планировщик</h3><p>Что стартует вместе с Windows. Можно включить уведомление о новых записях.</p></div>
+        <div class="row reveal" style="--d:.06s"><span class="k">Сбои</span><h3>Синие экраны и падения программ</h3><p>Список за выбранный период, проверка системных файлов (sfc) и восстановление образа (DISM).</p></div>
+        <div class="row reveal" style="--d:.12s"><span class="k">Диск</span><h3>Куда ушло место</h3><p>Самые большие папки, дубликаты файлов, остатки удалённых программ.</p></div>
+        <div class="row reveal" style="--d:.18s"><span class="k">Сеть</span><h3>Трафик и брандмауэр</h3><p>Кто сколько качает, сброс DNS, проверка скорости, запрет программе выходить в интернет.</p></div>
+        <div class="row reveal" style="--d:.24s"><span class="k">Журнал</span><h3>Ничего не делается молча</h3><p>Что и когда менялось, сколько места освобождено за неделю и месяц. Последнее изменение отменяется одной кнопкой.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="dark" id="versions">
+    <div class="wrap">
+      <div class="label"><b>Версии</b> Обновления программа находит сама</div>
+      <h2 class="reveal"><span class="line"><span>Что нового</span></span></h2>
+      <div class="versions">
+        <div class="ver"><div class="v">1.5.35</div><div class="date">21 декабря 2026</div>
+          <ul><li>Тихая установка без окон для администраторов</li><li>Удаление без лишнего вопроса</li><li>Ссылка на сайт в «Программах и компонентах»</li></ul></div>
+        <div class="ver"><div class="v">1.5.34</div><div class="date">21 декабря 2026</div>
+          <ul><li>Удаление Copilot и запрет его повторной установки</li><li>Click to Do и Recall в «Приватности»</li><li>sfc и DISM на странице «Сбои»</li><li>Игровой оверлей и история температур</li><li>Новые действия в Ctrl+K</li></ul></div>
+        <div class="ver"><div class="v">1.5.33</div><div class="date">21 декабря 2026</div>
+          <ul><li>Исправлена отправка файла на проверку VirusTotal</li></ul></div>
+      </div>
+      <a class="all" href="https://github.com/Strannuk87/PCCleaner/releases">Все версии на GitHub →</a>
     </div>
   </section>
 
   <section id="install">
-    <div class="wrap install">
+    <div class="wrap two">
       <div>
-        <h2>Установка</h2>
-        <ol>
-          <li>Скачайте <a href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">PCCleanerSetup.exe</a>.</li>
-          <li>Запустите его и нажмите «Установить». Нужны права администратора.</li>
-          <li>Программа появится в меню «Пуск» и на рабочем столе.</li>
+        <div class="label"><b>Установка</b> Минута времени</div>
+        <ol class="how">
+          <li>Скачайте <a href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">PCCleanerSetup.exe</a></li>
+          <li>Запустите и нажмите «Установить» — нужны права администратора</li>
+          <li>Ярлык появится в «Пуске» и на рабочем столе. .NET ставить не нужно</li>
         </ol>
-        <p class="small">.NET отдельно ставить не нужно. Обновления программа находит сама.</p>
       </div>
       <div>
-        <h2>Вопросы</h2>
-        <details>
-          <summary>Windows пишет «Система Windows защитила ваш компьютер»</summary>
-          <p>Так SmartScreen реагирует на программы без сертификата издателя. Нажмите «Подробнее», затем «Выполнить в любом случае».</p>
-        </details>
-        <details>
-          <summary>Зачем права администратора?</summary>
-          <p>Без них нельзя чистить системные папки, менять службы и настройки Windows для всех пользователей.</p>
-        </details>
-        <details>
-          <summary>Как удалить программу?</summary>
-          <p>Через «Параметры → Приложения» или «Программы и компоненты», как любую другую.</p>
-        </details>
-        <details>
-          <summary>Сколько стоит?</summary>
-          <p>Программа бесплатная.</p>
-        </details>
+        <div class="label"><b>Вопросы</b></div>
+        <div class="q"><button aria-expanded="false" aria-controls="a1">Windows пишет «Система Windows защитила ваш компьютер»<span class="plus"></span></button>
+          <div class="a" id="a1"><div><p>Так SmartScreen встречает программы без сертификата издателя. Нажмите «Подробнее», затем «Выполнить в любом случае».</p></div></div></div>
+        <div class="q"><button aria-expanded="false" aria-controls="a2">Зачем права администратора?<span class="plus"></span></button>
+          <div class="a" id="a2"><div><p>Без них не почистить системные папки и не поменять службы и настройки Windows.</p></div></div></div>
+        <div class="q"><button aria-expanded="false" aria-controls="a3">Как удалить программу?<span class="plus"></span></button>
+          <div class="a" id="a3"><div><p>Как любую другую: «Параметры → Приложения» или «Программы и компоненты».</p></div></div></div>
+        <div class="q"><button aria-expanded="false" aria-controls="a4">Сколько стоит?<span class="plus"></span></button>
+          <div class="a" id="a4"><div><p>Нисколько, программа бесплатная.</p></div></div></div>
       </div>
     </div>
   </section>
+
+  <div class="end">
+    <div class="wrap">
+      <a class="big-link" href="https://github.com/Strannuk87/PCCleaner/releases/latest/download/PCCleanerSetup.exe">Скачать <span class="arr" aria-hidden="true">↓</span></a>
+      <footer>
+        <span>PC Cleaner · Windows 10 и 11</span>
+        <span><a href="https://github.com/Strannuk87/PCCleaner/releases">Версии</a><a href="https://github.com/Strannuk87/PCCleaner/issues">Сообщить об ошибке</a></span>
+      </footer>
+    </div>
+  </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>PC Cleaner</span>
-    <span><a href="https://github.com/Strannuk87/PCCleaner/releases">Версии</a><a href="https://github.com/Strannuk87/PCCleaner/issues">Сообщить об ошибке</a></span>
-  </div>
-</footer>
-
 <script>
-  var big = document.getElementById("big"), cap = document.getElementById("cap");
-  var buttons = document.querySelectorAll(".thumbs button");
-  buttons.forEach(function (b) {
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero = document.getElementById("hero");
+  requestAnimationFrame(function () { hero.classList.add("shown"); });
+
+  // Заголовки и линии списка — когда доходят до экрана
+  var targets = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(function (t) { t.classList.add("shown"); });
+
+  // Карта диска: плитки мусора исчезают, остальные плавно занимают место (FLIP)
+  var map = document.getElementById("map"), btn = document.getElementById("mapBtn");
+  var tiles = Array.prototype.slice.call(map.children);
+  function toggleMap(clean) {
+    if (reduce || !map.animate) { map.classList.toggle("clean", clean); return; }
+    var first = new Map();
+    tiles.forEach(function (t) { first.set(t, t.getBoundingClientRect()); });
+    var leaving = clean ? tiles.filter(function (t) { return t.classList.contains("junk"); }) : [];
+    var go = function () {
+      map.classList.toggle("clean", clean);
+      tiles.forEach(function (t, i) {
+        var a = first.get(t), b = t.getBoundingClientRect();
+        if (!b.width) return;
+        if (!a.width) { // появляется
+          t.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
+                    { duration: 600, delay: 350, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+          return;
+        }
+        t.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + (a.width / b.width) + "," + (a.height / b.height) + ")" },
+                   { transform: "none" }], { duration: 900, delay: clean ? 300 : 0, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+      });
+    };
+    if (leaving.length) {
+      // сначала мусор сжимается в угол по одной плитке
+      var anims = leaving.map(function (t, i) {
+        return t.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0)", opacity: 0 }],
+                         { duration: 380, delay: i * 70, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+      });
+      Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
+        go(); anims.forEach(function (a) { a.cancel(); });
+      });
+    } else go();
+  }
+  var isClean = false;
+  btn.addEventListener("click", function () { isClean = !isClean; toggleMap(isClean); btn.textContent = isClean ? "Вернуть как было" : "Очистить"; });
+  // Один раз сами, когда карта видна
+  if ("IntersectionObserver" in window && !reduce) {
+    var mo = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { mo.disconnect(); setTimeout(function () { if (!isClean) btn.click(); }, 1400); }
+    }, { threshold: .6 });
+    mo.observe(map);
+  }
+
+  // Шапка и рост скриншота при прокрутке
+  var hdr = document.getElementById("hdr"), shot = document.getElementById("shot"), lastY = 0, ticking = false;
+  function onFrame() {
+    var y = scrollY;
+    hdr.classList.toggle("solid", y > 20);
+    hdr.classList.toggle("away", y > 300 && y > lastY);
+    lastY = y;
+    if (!reduce) {
+      var r = shot.getBoundingClientRect(), vh = innerHeight;
+      var p = Math.min(Math.max(1 - (r.top - vh * .15) / (vh * .75), 0), 1);
+      shot.style.setProperty("--s", (.9 + .1 * p).toFixed(4));
+      shot.style.setProperty("--r", (18 - 10 * p).toFixed(1) + "px");
+    }
+    ticking = false;
+  }
+  addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }, { passive: true });
+  onFrame();
+
+  // История: шаг посередине экрана открывает свой скриншот шторкой сверху вниз
+  var steps = document.querySelectorAll(".step"), imgs = document.querySelectorAll("#frame img"), bars = document.querySelectorAll("#meter i");
+  var cur = -1;
+  function activate(i) {
+    if (i === cur) return;
+    imgs.forEach(function (im, k) { im.classList.remove("was"); if (k === cur) { im.classList.remove("on"); im.classList.add("was"); } else if (k !== i) im.classList.remove("on"); });
+    void imgs[i].offsetWidth;
+    imgs[i].classList.add("on");
+    steps.forEach(function (s, k) { s.classList.toggle("on", k === i); });
+    bars.forEach(function (b, k) { b.classList.toggle("on", k <= i); });
+    cur = i;
+  }
+  if ("IntersectionObserver" in window) {
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) activate(+e.target.dataset.i); });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    steps.forEach(function (s) { so.observe(s); });
+  }
+  activate(0);
+
+  // Вопросы раскрываются плавно
+  document.querySelectorAll(".q button").forEach(function (b) {
     b.addEventListener("click", function () {
-      buttons.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-      big.style.opacity = 0;
-      setTimeout(function () { big.src = b.querySelector("img").src; big.alt = b.dataset.cap; cap.textContent = b.dataset.cap; big.style.opacity = 1; }, 150);
+      var q = b.parentElement, open = !q.classList.contains("open");
+      q.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
     });
   });
 
@@ -226,6 +492,7 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) { if (d && d.tag_name) document.getElementById("ver").textContent = "Версия " + d.tag_name.replace(/^v/, ""); })
     .catch(function () {});
+})();
 </script>
 </body>
 </html>
