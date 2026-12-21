@@ -106,11 +106,15 @@
   .legend { display: inline-flex; align-items: center; gap: 8px; }
   .legend i { width: 12px; height: 12px; background: var(--teal); display: inline-block; }
 
-  /* Скриншот, который растёт до полной ширины при прокрутке */
-  .reel { margin-top: 96px; padding: 0 16px; }
-  .reel .shot { max-width: 1400px; margin: 0 auto; background: var(--dark); border: 1px solid var(--rule); border-radius: var(--r, 18px); overflow: hidden;
-                transform: scale(var(--s, .9)); transform-origin: 50% 0; padding: 22px; }
-  .reel .shot img { border-radius: 8px; }
+  /* Скриншот: выглядывает уменьшенным под первым экраном, при прокрутке закрепляется и вырастает до своего настоящего размера */
+  .reel { margin-top: 56px; padding: 0 16px; }
+  .reel::after { content: ""; display: block; height: 42vh; } /* запас прокрутки, пока окно закреплено */
+  .reel .stick { position: sticky; top: 76px; perspective: 1800px; perspective-origin: 50% 0; }
+  .reel .shot { max-width: 1226px; margin: 0 auto; background: var(--dark); border: 1px solid var(--rule); border-radius: var(--r, 24px); overflow: hidden;
+                transform: rotateX(var(--x, 14deg)) scale(var(--s, .64)); transform-origin: 50% 0;
+                padding: 22px; position: relative; will-change: transform; }
+  .reel .shot::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--o, .5); pointer-events: none; }
+  .reel .shot img { border-radius: 8px; width: 100%; }
 
   section { padding: 140px 0; }
   .label { display: flex; gap: 16px; align-items: baseline; font-size: 14px; color: var(--soft); margin-bottom: 28px;
@@ -228,7 +232,10 @@
     .ver, .ver + .ver { padding: 26px 0 6px; border-right: 0; border-bottom: 1px solid var(--rule); }
     .two { grid-template-columns: 1fr; gap: 64px; }
     .reel { padding: 0 8px; margin-top: 72px; }
-    .reel .shot { padding: 10px; }
+    .reel::after { display: none; }
+    .reel .stick { position: static; perspective: none; }
+    .reel .shot { padding: 10px; transform: scale(var(--s, .9)); }
+    .reel .shot::after { display: none; }
   }
   @media (max-width: 520px) { .map { aspect-ratio: 12 / 10; } }
   @media (prefers-reduced-motion: reduce) {
@@ -236,7 +243,10 @@
     .line > span { transform: none; }
     .hero p, .cta-wrap { opacity: 1; }
     .row::after { transform: scaleX(1); }
+    .reel::after { display: none; }
+    .reel .stick { position: static; }
     .reel .shot { transform: none; }
+    .reel .shot::after { display: none; }
   }
 </style>
 </head>
@@ -289,7 +299,7 @@
   </div>
 
   <div class="reel">
-    <div class="shot" id="shot"><img src="img/home.png" alt="Главное окно PC Cleaner" width="1180" height="860"></div>
+    <div class="stick"><div class="shot" id="shot"><img src="img/home.png" alt="Главное окно PC Cleaner" width="1180" height="860"></div></div>
   </div>
 
   <section id="tour">
@@ -483,21 +493,38 @@
   }
 
   // Шапка и рост скриншота при прокрутке
-  var hdr = document.getElementById("hdr"), shot = document.getElementById("shot"), lastY = 0, ticking = false;
+  var hdr = document.getElementById("hdr"), shot = document.getElementById("shot"), hero = document.querySelector(".hero"), lastY = 0, ticking = false;
   function onFrame() {
     var y = scrollY;
     hdr.classList.toggle("solid", y > 20);
     hdr.classList.toggle("away", y > 300 && y > lastY);
     lastY = y;
     if (!reduce) {
-      var r = shot.getBoundingClientRect(), vh = innerHeight;
-      var p = Math.min(Math.max(1 - (r.top - vh * .15) / (vh * .75), 0), 1);
-      shot.style.setProperty("--s", (.9 + .1 * p).toFixed(4));
-      shot.style.setProperty("--r", (18 - 10 * p).toFixed(1) + "px");
-    }
-    ticking = false;
+      var vh = innerHeight, reel = shot.parentNode.parentNode;
+      if (innerWidth > 900) {
+        // 0 — самый верх страницы, 1 — окно раскрылось и закрепление закончилось
+        var top = reel.getBoundingClientRect().top + y;
+        var p = Math.min(Math.max(y / Math.max(top - 76 + vh * .42, 1), 0), 1);
+        var e = p * p * (3 - 2 * p), k = 1 - e;
+        shot.style.setProperty("--x", (14 * k).toFixed(2) + "deg");
+        shot.style.setProperty("--s", (.64 + .36 * e).toFixed(4));
+        shot.style.setProperty("--o", (.5 * k).toFixed(3));
+        shot.style.setProperty("--r", (24 - 16 * e).toFixed(1) + "px");
+        // первый экран уходит и гаснет, уступая место окну программы
+        var h = Math.min(p * 1.6, 1);
+        hero.style.transform = h ? "translateY(" + (-60 * h).toFixed(1) + "px)" : "";
+        hero.style.opacity = h ? (1 - .85 * h).toFixed(3) : "";
+      } else {
+        var r = shot.getBoundingClientRect();
+        var q = Math.min(Math.max((vh - r.top) / (vh * .7), 0), 1);
+        shot.style.setProperty("--s", (.9 + .1 * q).toFixed(4));
+        hero.style.transform = ""; hero.style.opacity = "";
+      }
+    }    ticking = false;
   }
-  addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }, { passive: true });
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }
+  addEventListener("scroll", req, { passive: true });
+  addEventListener("resize", req);
   onFrame();
 
   // История: шаг посередине экрана открывает свой скриншот шторкой сверху вниз
