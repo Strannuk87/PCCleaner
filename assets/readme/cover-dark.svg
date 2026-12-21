@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-label="PC Cleaner: пример карты диска, мусор убирается, остальное занимает освободившееся место">
+<rect width="1280" height="440" rx="16" fill="#17191a"/>
+<g font-family="'Segoe UI', 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif">
+<text x="64" y="170" font-size="64" font-weight="800" letter-spacing="-2" fill="#ecebe6">PC Cleaner</text>
+<text x="66" y="226" font-size="30" font-weight="700" fill="#ecebe6">Порядок в Windows.</text>
+<text x="66" y="266" font-size="30" font-weight="700" fill="#5fb5b8">Без лишнего.</text>
+<text x="66" y="330" font-size="17" fill="#a3a198">Очистка, автозагрузка, приватность и диагностика</text>
+<text x="66" y="356" font-size="17" fill="#a3a198">для Windows 10 и 11</text>
+<rect x="640" y="64" width="236.5" height="206" fill="#2b2e30">
+<animate attributeName="x" values="640;640;640;640;640;640;640" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="y" values="64;64;64;64;64;64;64" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="width" values="236.5;236.5;236.5;285;285;236.5;236.5" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="height" values="206;206;206;206;206;206;206" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+</rect>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 0;0 0;0 0;0 0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<text x="652" y="244" font-size="13" font-weight="600" fill="#ecebe6">Windows</text>
+<text x="652" y="260" font-size="11" fill="#a3a198">C:\Windows</text></g>
+<rect x="882.5" y="64" width="188" height="153" fill="#212426">
+<animate attributeName="x" values="882.5;882.5;882.5;931;931;882.5;882.5" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="y" values="64;64;64;64;64;64;64" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="width" values="188;188;188;285;285;188;188" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="height" values="153;153;153;206;206;153;153" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+</rect>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;48.5 53;48.5 53;0 0;0 0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<text x="894.5" y="191" font-size="13" font-weight="600" fill="#ecebe6">Игры</text>
+<text x="894.5" y="207" font-size="11" fill="#a3a198">Steam</text></g>
+<rect x="882.5" y="223" width="188" height="153" fill="#272a2c">
+<animate attributeName="x" values="882.5;882.5;882.5;640;640;882.5;882.5" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="y" values="223;223;223;276;276;223;223" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="width" values="188;188;188;333.5;333.5;188;188" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<animate attributeName="height" values="153;153;153;100;100;153;153" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+</rect>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;-242.5 0;-242.5 0;0 0;0 0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<text x="894.5" y="350" font-size="13" font-weight="600" fill="#ecebe6">Документы</text>
+<text x="894.5" y="366" font-size="11" fill="#a3a198">Пользователь</text></g>
+<g opacity="1">
+<animate attributeName="opacity" values="1;1;0;0;0;0;1" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="1076.5" y="64" width="139.5" height="100" fill="#1f7377"/>
+<text x="1088.5" y="138" font-size="13" font-weight="600" fill="#ffffff">Временные файлы</text>
+<text x="1088.5" y="154" font-size="11" fill="#cfe3e2">%TEMP%</text>
+</g>
+<g opacity="1">
+<animate attributeName="opacity" values="1;1;0;0;0;0;1" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="1076.5" y="170" width="139.5" height="100" fill="#1f7377"/>
+<text x="1088.5" y="244" font-size="13" font-weight="600" fill="#ffffff">Кэш браузеров</text>
+<text x="1088.5" y="260" font-size="11" fill="#cfe3e2">Chrome, Edge</text>
+</g>
+<g opacity="1">
+<animate attributeName="opacity" values="1;1;0;0;0;0;1" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="640" y="276" width="115.25" height="100" fill="#1f7377"/>
+<text x="652" y="334" font-size="13" font-weight="600" fill="#ffffff">Кэш</text>
+<text x="652" y="350" font-size="13" font-weight="600" fill="#ffffff">шейдеров</text>
+<text x="652" y="366" font-size="11" fill="#cfe3e2">видеокарта</text>
+</g>
+<g opacity="1">
+<animate attributeName="opacity" values="1;1;0;0;0;0;1" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="761.25" y="276" width="115.25" height="100" fill="#1f7377"/>
+<text x="773.25" y="364" font-size="13" font-weight="600" fill="#ffffff">Windows.old</text>
+</g>
+<g opacity="1">
+<animate attributeName="opacity" values="1;1;0;0;0;0;1" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="1076.5" y="276" width="139.5" height="100" fill="#1f7377"/>
+<text x="1088.5" y="350" font-size="13" font-weight="600" fill="#ffffff">Загрузки обновлений</text>
+<text x="1088.5" y="366" font-size="11" fill="#cfe3e2">Windows Update</text>
+</g>
+<g opacity="0">
+<animate attributeName="opacity" values="0;0;0;1;1;0;0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.22;0.30;0.45;0.80;0.90;1" keySplines="0 0 1 1;0.5 0 0.75 0;0.22 1 0.36 1;0 0 1 1;0.22 1 0.36 1;0.25 0 0.4 1"/>
+<rect x="980.25" y="276.75" width="235" height="98.5" fill="none" stroke="#5fb5b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="991.5" y="350" font-size="13" font-weight="600" fill="#5fb5b8">Свободно</text>
+<text x="991.5" y="366" font-size="11" fill="#5fb5b8">место вернулось</text>
+</g>
+</g></svg>
